@@ -232,6 +232,15 @@ html[dir="ltr"] .ci-price{text-align:left}
   html{scroll-behavior:auto}
   body.js .reveal:not(.in){opacity:1;transform:none}
 }
+
+/* Mosab fix: bottle behind text, drops once per scroll */
+.hero-inner{grid-template-columns:minmax(0,1fr)!important}
+.hero-text{position:relative;z-index:3}
+.bottle-stage{position:absolute!important;z-index:0!important;inset:auto auto 0 50%;transform:translateX(-50%);opacity:.32;filter:blur(1.5px);pointer-events:none}
+.hero::after{z-index:1}
+.scroll-drop{position:fixed;top:-30px;z-index:60;width:14px;height:18px;border-radius:50% 50% 60% 60%/70% 70% 45% 45%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#d9a441 65%,#9c5c1d);pointer-events:none;animation:dropFall 1.6s ease-in forwards}
+@keyframes dropFall{to{transform:translateY(105vh);opacity:.15}}
+@media(max-width:700px){.bottle-stage{width:150px;height:300px}.bottle3d{width:110px;margin-left:-55px}.bottle-body{width:110px;height:196px}.bottle-label{width:76px;top:44px}.bottle-label span{font-size:22px}.bottle-label em{font-size:17px}}
 </style>
 </head>
 <body>
@@ -652,6 +661,24 @@ var io=new IntersectionObserver(function(entries){
 document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
 
 applyLang();
+
+/* drops fall once per scroll gesture, never continuously */
+(function(){
+  var lastY=window.scrollY,cooling=false;
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY;
+    if(cooling||Math.abs(y-lastY)<60)return;
+    lastY=y;cooling=true;
+    for(var i=0;i<5;i++){
+      var d=document.createElement('div');d.className='scroll-drop';
+      d.style.left=(8+Math.random()*84)+'vw';
+      d.style.animationDelay=(i*0.12)+'s';
+      document.body.appendChild(d);
+      (function(el){setTimeout(function(){el.remove()},2200)})(d);
+    }
+    setTimeout(function(){cooling=false;lastY=window.scrollY},2500);
+  },{passive:true});
+})();
 </script>
 </body>
 </html>
